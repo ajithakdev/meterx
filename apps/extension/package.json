@@ -7,7 +7,7 @@
     "test": "npx vitest run"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.7"
+    "@types/chrome": "^0.3.9"
   },
   "dependencies": {
     "@meterx/reports": "*",
