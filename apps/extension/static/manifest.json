@@ -43,5 +43,19 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Open MeterX"
+    },
+    "run-test": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Run a speed test"
+    }
   }
 }

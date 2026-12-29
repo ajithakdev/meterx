@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { describe, it, expect } from 'vitest';
 import { STORE_FILES, toFirefox } from './package-stores.mjs';
 
@@ -12,6 +12,25 @@ describe('toFirefox', () => {
         expect(f.background).toEqual({ scripts: ['background.js'], type: 'module' });
         expect(f.browser_specific_settings.gecko.id).toBe('meterx@ajithakdev');
         expect(m.side_panel).toBeDefined(); // the input is not changed
+    });
+
+    it('preserves declared keyboard shortcut commands', () => {
+        const manifest = JSON.parse(readFileSync(new URL('../apps/extension/static/manifest.json', import.meta.url), 'utf8'));
+        const f = toFirefox(manifest);
+        expect(f.commands).toEqual(manifest.commands);
+    });
+});
+
+describe('extension manifest commands', () => {
+    it('declares _execute_action and run-test shortcuts wired to the background listener (#21)', () => {
+        const manifest = JSON.parse(readFileSync(new URL('../apps/extension/static/manifest.json', import.meta.url), 'utf8'));
+        expect(manifest.commands?._execute_action?.suggested_key?.default).toBeTruthy();
+        expect(manifest.commands?._execute_action?.description).toBeTruthy();
+        expect(manifest.commands?.['run-test']?.suggested_key?.default).toBeTruthy();
+        expect(manifest.commands?.['run-test']?.description).toBeTruthy();
+
+        const bg = readFileSync(new URL('../apps/extension/src/background/index.ts', import.meta.url), 'utf8');
+        expect(bg).toContain("command === 'run-test'");
     });
 });
 
