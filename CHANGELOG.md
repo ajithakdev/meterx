@@ -5,6 +5,7 @@ All notable changes to MeterX are documented here. The format follows [Keep a Ch
 ## [Unreleased]
 
 ### Added
+- Keyboard shortcuts via the Commands API: `Alt+Shift+M` opens MeterX and `Alt+Shift+S` starts a speed test (#21)
 - Support links: "Support on Ko-fi" in the site footer and the extension's options page (plain links, nothing new loads), and a Support section in the README with Ko-fi and a UPI QR code
 
 ### Changed
