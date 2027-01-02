@@ -4,7 +4,7 @@
  * @license AGPL-3.0
  */
 
-import { PLACES, STORES, detectStore } from './stores';
+import { PLACES, STORES, detectStore, installLine, liveNames } from './stores';
 
 const id = detectStore(navigator.userAgent);
 const mine = id ? STORES[id] : null;
@@ -34,16 +34,18 @@ const target = PLACES.findIndex(p => p.id === id);
 const angle = target >= 0 ? from + target * step : 270;
 requestAnimationFrame(() => $("needle").style.setProperty("--a", `${angle - 90}deg`));
 
-if (mine) {
-    const main = $('getMain') as HTMLAnchorElement;
-    const place = PLACES.find(p => p.id === id)!;
-    if (mine.url) {
-        main.href = mine.url;
-        main.textContent = `Add to ${mine.name}, free`;
-        $('getLine').textContent = `You are on ${mine.name}. One click installs it from ${place.store}.`;
-    } else {
-        $('getLine').textContent = `You are on ${mine.name}. ${place.note}; Firefox and Edge have it today.`;
-    }
+const main = $('getMain') as HTMLAnchorElement;
+if (mine?.url) {
+    main.href = mine.url;
+    main.textContent = `Add to ${mine.name}, free`;
+    $('getLine').textContent = `You are on ${mine.name}. One click installs it from ${PLACES.find(p => p.id === id)!.store}.`;
+} else {
+    // No listing for this browser: offer the test that runs in the page instead.
+    main.href = '/#install';
+    main.textContent = 'Test my speed here';
+    $('getLine').textContent = mine
+        ? `You are on ${mine.name}. ${PLACES.find(p => p.id === id)!.note}; ${liveNames()} have it today.`
+        : installLine();
 }
 
 const card = (p: (typeof PLACES)[number]) => `<li class="store${p.id === id ? ' mine' : ''}">

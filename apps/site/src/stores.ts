@@ -25,8 +25,20 @@ export const PLACES: Place[] = [
     { id: 'safari', store: 'Safari', browsers: 'Safari on macOS and iOS', logo: 'safari', colour: '#006CFF', url: '', note: 'Later: needs an Apple developer account' },
 ];
 
+/** The browsers with a live listing, as words: "Firefox and Edge". */
+export function liveNames(): string {
+    const names = Object.values(STORES).filter(s => s.url).map(s => s.name);
+    return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+}
+
+/** The line under the install buttons, so nobody learns only after clicking that their browser has no listing. */
+export function installLine(): string {
+    return `For ${liveNames()} today.${STORES.chrome.url ? '' : ' Chrome is planned.'}`;
+}
+
 /** The visitor's browser, from the user agent. Order matters: Edge and Opera also say "Chrome". */
 export function detectStore(ua: string): StoreId | null {
+    if (/Android|Mobile/.test(ua)) return null; // no listing installs on a phone yet
     if (/Firefox\//.test(ua)) return 'firefox';
     if (/Edg\//.test(ua)) return 'edge';
     if (/OPR\//.test(ua)) return 'opera';

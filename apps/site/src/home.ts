@@ -77,15 +77,19 @@ function wireHero(): void {
 
 // --- The closing question: type a speed, see what it buys; or measure this browser.
 
-let ruler: CanvasRenderingContext2D | null = null;
-/** The input is part of the heading, so it is exactly as wide as its digits. */
+let ruler: HTMLSpanElement | null = null;
+/** The input is part of the heading, so it is exactly as wide as its digits. A span, not a canvas: canvas cannot use tabular digits. */
 function fitInput(input: HTMLInputElement): void {
-    ruler ??= document.createElement('canvas').getContext('2d');
-    if (!ruler) return;
+    if (!ruler) {
+        ruler = document.createElement('span');
+        ruler.setAttribute('aria-hidden', 'true');
+        ruler.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;white-space:pre';
+        document.body.append(ruler);
+    }
     const cs = getComputedStyle(input);
-    ruler.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    ruler.letterSpacing = cs.letterSpacing;
-    input.style.width = `${Math.ceil(ruler.measureText(input.value || '0').width) + 6}px`;
+    for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'fontVariantNumeric'] as const) ruler.style[k] = cs[k];
+    ruler.textContent = input.value || '0';
+    input.style.width = `${Math.ceil(ruler.getBoundingClientRect().width) + 6}px`;
 }
 
 function renderExplorer(input: HTMLInputElement): void {
@@ -105,6 +109,14 @@ function wireClose(): void {
     input.addEventListener('input', () => renderExplorer(input));
     document.fonts.ready.then(() => renderExplorer(input));
     renderExplorer(input);
+    addEventListener('resize', () => fitInput(input));
+    // The hero's button goes to this section and starts the same test.
+    $('heroTest')?.addEventListener('click', e => {
+        e.preventDefault();
+        $('install')?.scrollIntoView(); // smooth or not follows the CSS, which honours reduced motion
+        note?.focus({ preventScroll: true });
+        btn?.click();
+    });
     btn?.addEventListener('click', async () => {
         if (!note) return;
         btn.disabled = true;
@@ -129,6 +141,8 @@ window.addEventListener('message', e => {
     if (e.origin !== location.origin) return;
     if (e.data?.mxDemo === 'openOptions') location.href = '/features/#settings';
     if (e.data?.mxDemo === 'openSidePanel') location.href = '/features/#history';
+    // Arriving at /#install on a phone, the side panel above grows as it loads and pushes the section away; go back to it.
+    if (e.data?.mxDemo === 'height' && location.hash === '#install' && performance.now() < 3000) $('install')?.scrollIntoView();
 });
 
 // The scroll engine is a classic script loaded before this module; starting it here keeps the page free of inline script (CSP).

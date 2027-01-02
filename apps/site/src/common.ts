@@ -3,12 +3,13 @@
  * @license AGPL-3.0
  */
 
-import { STORES, detectStore } from './stores';
+import { STORES, detectStore, installLine } from './stores';
 
 /** Points every [data-install] link at the visitor's store, or at the install list when there is no live listing. */
 export function wireInstall(): void {
     const id = detectStore(navigator.userAgent);
     const store = id ? STORES[id] : null;
+    document.querySelectorAll('[data-install-line]').forEach(p => { p.textContent = installLine(); });
     document.querySelectorAll<HTMLAnchorElement>('a[data-install]').forEach(a => {
         if (store?.url) {
             a.href = store.url;
