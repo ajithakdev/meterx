@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-25, on `main`.
 
-## Next release: 2027.1.0 on Sunday 2026-11-29
+## Next release: 2027.1.0 (planned 2026-11-29)
 
 Merged 2026-11-25 and not released: #105 (HTTP/3 uploads with HTTP/2 fallback, static `/ping`; the 3 s stall limit now applies only to each stream's first upload, covered by `runner.test.ts`), #102 (Ko-fi and UPI support links; #103 folded in, UPI QR regenerated and decoded), #101 (dev tools: ESLint 10, Vitest 5, esbuild 0.28, workers-types 5), plus #97 and #68. Release checks: load the built extension in a browser (esbuild bump), `wrangler deploy` then `curl -sI https://meterx-api.ajithakdev.com/ping` shows open CORS and timing headers, a real Jio test of the fallback. Chrome Web Store: the owner decided on 2026-11-25 to pay the one-time US$5 and register as Non-Trader (switch to Trader only when something is sold; trader name, address and phone go public on the listing). Submit 2027.1.0 there with the other stores. Google Play waits until an Android app exists.
 

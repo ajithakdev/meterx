@@ -6,12 +6,18 @@ All notable changes to MeterX are documented here. The format follows [Keep a Ch
 
 ### Added
 - Support links: "Support on Ko-fi" in the site footer and the extension's options page (plain links, nothing new loads), and a Support section in the README with Ko-fi and a UPI QR code
+- Website: a "Test my speed" button in the home hero that runs the in-page check, a GitHub link in the header, and a line by the install buttons saying which browsers have a listing today
 
 ### Changed
+- Website: the in-page test is the first action in both home sections; the Get page offers it to browsers without a listing, and phones are no longer offered an extension they cannot install
+- Website: the Contribute page links to the latest release and good first issues instead of showing star, fork and issue counts
+- Website: footer links are taller on phones, and the sample popup keeps its "sample test" caption there
+- Settings: the online status dot pulses (still under reduced motion)
 - Upload streams resize each body from how long the last one took, aiming at about 1 s per request, so a test makes far fewer server requests and the free quota covers several times more tests
 - Development tools updated: ESLint 10, @eslint/css 2, Vitest 5, esbuild 0.28, @types/chrome 0.3 and others. TypeScript stays on 5.x until typescript-eslint supports TypeScript 7 (#101)
 
 ### Fixed
+- Website: the speed in the home heading was cut off after a test on narrow screens, and the header and hero no longer overflow at 320 px
 - Tests run from a private or incognito window are no longer saved to history; the result still shows (#97)
 - Chrome and Edge uploads stalled on some networks (seen on Jio): Chrome used HTTP/3 to the test server, and uploads over it hung until the test gave up. The default test server is now `meterx-api.ajithakdev.com`, served without HTTP/3. The extension asks for access to the new address once; the old `workers.dev` address keeps working for older versions
 - Upload read about half of the real speed in Chrome on fast lines (BSNL 60/60: 14 to 29 Mbps against curl's 55 to 66), because Chrome sends uploads over HTTP/2 slowly. Uploads now go to the worker's `workers.dev` address over HTTP/3 and read 53 to 66 Mbps on the same line. If an upload request there fails, or a stream's first upload stays open over 3 s as on Jio, the upload phase starts again on `meterx-api.ajithakdev.com` (#104)

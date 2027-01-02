@@ -1,5 +1,5 @@
 /**
- * Contribute page: live repo stats, issues ready for newcomers, and everyone who has contributed.
+ * Contribute page: issues ready for newcomers, and everyone who has contributed.
  * Without the API (offline, rate limited) the page keeps its plain links.
  * @license AGPL-3.0
  */
@@ -9,13 +9,6 @@ import { REPO, gh, toContributors, toIssues } from './github';
 const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const n = (v: number) => v.toLocaleString();
-
-gh<{ stargazers_count: number; forks_count: number; open_issues_count: number }>(`repos/${REPO}`).then(r => {
-    $('stStars').textContent = n(r.stargazers_count);
-    $('stForks').textContent = n(r.forks_count);
-    $('stIssues').textContent = n(r.open_issues_count);
-    $('stats').classList.add('is-live');
-}).catch(() => { /* the stat cells keep their links */ });
 
 Promise.all([
     gh<unknown>(`repos/${REPO}/issues?state=open&labels=good%20first%20issue&per_page=8`),
